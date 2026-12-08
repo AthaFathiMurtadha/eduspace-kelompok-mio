@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profil Anggota Kelompok Mio — EduSpace</title>
+  <meta name="description" content="Profil Anggota Kelompok Mio - CAK3EAB3 Komputasi Awan dan Terdistribusi Kelas IF-48-07 Telkom University." />
+  <!-- Google Fonts: Poppins (Heading) & Inter (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-logo" aria-label="EduSpace Beranda">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">EduSpace</span>
+          <span class="brand-tagline">Cloud Room Reservation</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navigasi Utama">
+        <ul class="nav-menu">
+          <li>
+            <a href="index.html" class="nav-link">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              Dashboard
+            </a>
+          </li>
+          <li>
+            <a href="profil.html" class="nav-link active">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              Profil Kelompok
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <div class="container">
+      <!-- HEADER PROFIL KELOMPOK -->
+      <section class="profile-header-card" aria-labelledby="profileMainHeading">
+        <span class="profile-course-tag">
+          CAK3EAB3 Komputasi Awan dan Terdistribusi — Kelas IF-48-07
+        </span>
+        <h1 id="profileMainHeading" class="profile-main-title">
+          Profil Anggota Kelompok Mio
+        </h1>
+        <p class="profile-subtitle">
+          Tim Pengembang EduSpace (Dosen: ISB)
+        </p>
+      </section>
+
+      <!-- 4 KARTU PROFIL ANGGOTA KELOMPOK -->
+      <section class="team-grid" aria-label="Daftar Anggota Kelompok Mio">
+        <!-- Anggota 1 -->
+        <article class="member-card">
+          <div class="avatar-monogram" aria-hidden="true">AF</div>
+          <div class="member-details">
+            <h2 class="member-name">Atha Fathi Murtadha</h2>
+            <span class="member-nim">NIM: 103012400397</span>
+            <span class="member-role">Cloud Architecture &amp; Frontend</span>
+          </div>
+        </article>
+
+        <!-- Anggota 2 -->
+        <article class="member-card">
+          <div class="avatar-monogram" aria-hidden="true">AP</div>
+          <div class="member-details">
+            <h2 class="member-name">Abimola Prima Poetra</h2>
+            <span class="member-nim">NIM: 103012400391</span>
+            <span class="member-role">System Design &amp; PaaS Deployment</span>
+          </div>
+        </article>
+
+        <!-- Anggota 3 -->
+        <article class="member-card">
+          <div class="avatar-monogram" aria-hidden="true">MG</div>
+          <div class="member-details">
+            <h2 class="member-name">M. Gavin Al-Faiz</h2>
+            <span class="member-nim">NIM: 103012400149</span>
+            <span class="member-role">UI/UX Wireframe &amp; Infrastructure</span>
+          </div>
+        </article>
+
+        <!-- Anggota 4 -->
+        <article class="member-card">
+          <div class="avatar-monogram" aria-hidden="true">MR</div>
+          <div class="member-details">
+            <h2 class="member-name">M. Radith Nurmansyah</h2>
+            <span class="member-nim">NIM: 103012400226</span>
+            <span class="member-role">Backend REST API &amp; Testing</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- RINGKASAN ARSITEKTUR SISTEM EDUSPACE -->
+      <section class="section-card" aria-labelledby="archOverviewTitle">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 id="archOverviewTitle" class="section-title">
+              Arsitektur Aplikasi EduSpace
+            </h2>
+            <p class="section-subtitle">
+              Implementasi arsitektur terpisah (Decoupled Frontend &amp; Backend) untuk tugas Komputasi Awan dan Terdistribusi di Telkom University.
+            </p>
+          </div>
+          <a href="index.html" class="btn btn-primary">
+            Buka Dashboard EduSpace
+          </a>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-item">
+            <h3>1. Decoupled Cloud Frontend</h3>
+            <p>
+              Dibangun secara modular menggunakan HTML5, CSS3 modern, dan Vanilla JavaScript yang siap di-deploy langsung ke layanan PaaS statis seperti Vercel.
+            </p>
+          </div>
+          <div class="arch-item">
+            <h3>2. REST API In-Memory Store</h3>
+            <p>
+              Server Node.js &amp; Express pada port 3000 mengelola operasi CRUD penuh untuk Users, Rooms, dan Bookings menggunakan struktur JSON di memori tanpa database eksternal.
+            </p>
+          </div>
+          <div class="arch-item">
+            <h3>3. Automatic LocalStorage Fallback</h3>
+            <p>
+              Mekanisme failover otomatis memastikan aplikasi tetap interaktif 100% di sisi klien menggunakan LocalStorage ketika diakses tanpa server backend lokal.
+            </p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>EduSpace</strong> — Sistem Reservasi Ruangan Berbasis Cloud</span>
+      <span>Kelompok Mio • Kelas IF-48-07 • Dosen: ISB • Telkom University</span>
+    </div>
+  </footer>
+</body>
+</html>
+

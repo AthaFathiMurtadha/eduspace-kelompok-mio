@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduSpace — Sistem Reservasi Ruangan Berbasis Cloud</title>
+  <meta name="description" content="EduSpace - Sistem Reservasi Ruangan Kampus Berbasis Cloud oleh Kelompok Mio (Kelas IF-48-07, Telkom University)." />
+  <!-- Google Fonts: Poppins (Heading) & Inter (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand-logo" aria-label="EduSpace Beranda">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">EduSpace</span>
+          <span class="brand-tagline">Cloud Room Reservation</span>
+        </div>
+      </a>
+
+      <nav aria-label="Navigasi Utama">
+        <ul class="nav-menu">
+          <li>
+            <a href="index.html" class="nav-link active">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              </svg>
+              Dashboard
+            </a>
+          </li>
+          <li>
+            <a href="profil.html" class="nav-link">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              Profil Kelompok
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+    <div class="container">
+      <!-- HERO BANNER -->
+      <section class="hero-banner" aria-labelledby="heroHeading">
+        <div class="hero-grid">
+          <div>
+            <span class="hero-eyebrow">
+              CAK3EAB3 Komputasi Awan &amp; Terdistribusi • Kelompok Mio (IF-48-07)
+            </span>
+            <h1 id="heroHeading" class="hero-title">EduSpace Cloud Room Reservation</h1>
+            <p class="hero-subtitle">
+              Platform reservasi ruangan kampus terpusat untuk civitas akademika Telkom University dengan sinkronisasi REST API &amp; ketahanan mandiri berbasis Cloud Static PaaS.
+            </p>
+          </div>
+
+          <div class="hero-actions">
+            <div id="connectionBadge" class="connection-pill" role="status" aria-live="polite">
+              <span class="pulse-dot"></span>
+              <span id="connectionText">Memeriksa koneksi server...</span>
+            </div>
+            <div class="hero-btn-group">
+              <button type="button" id="btnRecheckApi" class="btn btn-glass">
+                Sinkronkan API
+              </button>
+              <button type="button" id="btnResetSeed" class="btn btn-glass">
+                Reset Data Seed
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KPI STATS SUMMARY -->
+      <section class="stats-grid" aria-label="Ringkasan Statistik EduSpace">
+        <div class="stat-card">
+          <div class="stat-icon blue">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 21h18"></path>
+              <path d="M5 21V7l8-4v18"></path>
+              <path d="M19 21V11l-6-4"></path>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Total Ruangan</span>
+            <span id="statTotalRooms" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon green">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Ruangan Available</span>
+            <span id="statAvailableRooms" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon red">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Ruangan Booked</span>
+            <span id="statBookedRooms" class="stat-value">0</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon navy">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <div class="stat-info">
+            <span class="stat-label">Total Pengguna</span>
+            <span id="statTotalUsers" class="stat-value">0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 1. QUICK BOOKING SECTION -->
+      <section id="quickBookingSection" class="section-card quick-booking-card" aria-labelledby="quickBookingTitle">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 id="quickBookingTitle" class="section-title">
+              Quick Booking Ruangan
+            </h2>
+            <p class="section-subtitle">
+              Pilih pemesan, ruangan yang tersedia (Available), dan tanggal pemakaian. Status ruangan akan otomatis berubah menjadi Booked.
+            </p>
+          </div>
+        </div>
+
+        <form id="quickBookingForm" class="booking-form-grid">
+          <div class="form-group">
+            <label for="bookingUserSelect" class="form-label">Pilih Pengguna (User)</label>
+            <select id="bookingUserSelect" class="form-control" required>
+              <option value="">-- Pilih User --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="bookingRoomSelect" class="form-label">Pilih Ruangan (Available)</label>
+            <select id="bookingRoomSelect" class="form-control" required>
+              <option value="">-- Pilih Ruangan Available --</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="bookingDateInput" class="form-label">Tanggal Reservasi</label>
+            <input type="date" id="bookingDateInput" class="form-control" required />
+          </div>
+
+          <div class="form-group">
+            <button type="submit" id="btnSubmitBooking" class="btn btn-primary">
+              + Buat Reservasi
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 2. ROOMS CATALOG & CRUD SECTION -->
+      <section class="section-card" aria-labelledby="roomsSectionTitle">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 id="roomsSectionTitle" class="section-title">
+              Katalog &amp; Manajemen Ruangan (Rooms)
+              <span id="roomsCountChip" class="count-chip">0</span>
+            </h2>
+            <p class="section-subtitle">
+              Kelola ketersediaan ruangan kelas, laboratorium, dan ruang diskusi kampus.
+            </p>
+          </div>
+
+          <button type="button" id="btnOpenAddRoom" class="btn btn-primary">
+            + Tambah Ruangan
+          </button>
+        </div>
+
+        <!-- Search & Filter Toolbar -->
+        <div class="rooms-toolbar">
+          <div class="search-box">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="roomSearchInput"
+              class="form-control"
+              placeholder="Cari nama ruangan atau kode ruangan (mis. TULT, KU3, RM-101)..."
+              aria-label="Cari ruangan"
+            />
+          </div>
+
+          <div class="filter-tabs" role="tablist" aria-label="Filter status ruangan">
+            <button type="button" class="filter-tab active" data-status="ALL">Semua</button>
+            <button type="button" class="filter-tab" data-status="Available">Available</button>
+            <button type="button" class="filter-tab" data-status="Booked">Booked</button>
+          </div>
+        </div>
+
+        <!-- Rooms Grid Container -->
+        <div id="roomsGrid" class="rooms-grid"></div>
+      </section>
+
+      <!-- 3. BOOKINGS TABLE SECTION -->
+      <section class="section-card" aria-labelledby="bookingsSectionTitle">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 id="bookingsSectionTitle" class="section-title">
+              Daftar Reservasi Aktif (Bookings)
+              <span id="bookingsCountChip" class="count-chip">0</span>
+            </h2>
+            <p class="section-subtitle">
+              Batalkan reservasi melalui tombol Cancel Booking untuk mengembalikan status ruangan menjadi Available.
+            </p>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID Booking</th>
+                <th>Pemesan (User)</th>
+                <th>Ruangan</th>
+                <th>Tanggal Reservasi</th>
+                <th>Status Ruangan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. USERS CRUD SECTION -->
+      <section class="section-card" aria-labelledby="usersSectionTitle">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h2 id="usersSectionTitle" class="section-title">
+              Manajemen Pengguna (Users)
+              <span id="usersCountChip" class="count-chip">0</span>
+            </h2>
+            <p class="section-subtitle">
+              Kelola data Mahasiswa, Dosen, dan Admin yang berhak melakukan reservasi ruangan.
+            </p>
+          </div>
+
+          <button type="button" id="btnOpenAddUser" class="btn btn-navy">
+            + Tambah User
+          </button>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID User</th>
+                <th>Nama Pengguna</th>
+                <th>Role</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span><strong>EduSpace</strong> — Sistem Reservasi Ruangan Berbasis Cloud</span>
+      <span>Kelompok Mio • Kelas IF-48-07 • Dosen: ISB • Telkom University</span>
+    </div>
+  </footer>
+
+  <!-- MODAL: ADD / EDIT ROOM -->
+  <div id="roomModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="roomModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="roomModalTitle" class="modal-title">Tambah Ruangan Baru</h3>
+        <button type="button" id="btnCloseRoomModal" class="modal-close" aria-label="Tutup modal">&times;</button>
+      </div>
+      <form id="roomForm">
+        <div class="modal-body">
+          <input type="hidden" id="roomIdHidden" />
+
+          <div class="form-group">
+            <label for="roomNameInput" class="form-label">Nama Ruangan</label>
+            <input
+              type="text"
+              id="roomNameInput"
+              class="form-control"
+              placeholder="Contoh: TULT-0903 Cloud Innovation Lab"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="roomCapacityInput" class="form-label">Kapasitas (Orang)</label>
+            <input
+              type="number"
+              id="roomCapacityInput"
+              class="form-control"
+              placeholder="Contoh: 40"
+              min="1"
+              max="1000"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="roomStatusSelect" class="form-label">Status Ruangan</label>
+            <select id="roomStatusSelect" class="form-control" required>
+              <option value="Available">Available</option>
+              <option value="Booked">Booked</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btnCancelRoomModal" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Ruangan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT USER -->
+  <div id="userModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="userModalTitle" class="modal-title">Tambah User Baru</h3>
+        <button type="button" id="btnCloseUserModal" class="modal-close" aria-label="Tutup modal">&times;</button>
+      </div>
+      <form id="userForm">
+        <div class="modal-body">
+          <input type="hidden" id="userIdHidden" />
+
+          <div class="form-group">
+            <label for="userNameInput" class="form-label">Nama Lengkap</label>
+            <input
+              type="text"
+              id="userNameInput"
+              class="form-control"
+              placeholder="Masukkan nama lengkap user"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="userRoleSelect" class="form-label">Role Pengguna</label>
+            <select id="userRoleSelect" class="form-control" required>
+              <option value="Mahasiswa">Mahasiswa</option>
+              <option value="Dosen">Dosen</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="btnCancelUserModal" class="btn btn-outline">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
