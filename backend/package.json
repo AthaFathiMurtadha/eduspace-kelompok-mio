@@ -1,8 +1,11 @@
 {
   "name": "eduspace-backend",
-  "version": "1.0.0",
-  "description": "Backend REST API In-Memory untuk EduSpace - Sistem Reservasi Ruangan Berbasis Cloud (Kelompok Mio IF-48-07 Telkom University)",
+  "version": "1.1.0",
+  "description": "Backend REST API In-Memory EduSpace dengan Twelve-Factor App Methodology (Kelompok Mio IF-48-07 Telkom University)",
   "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js"
@@ -10,16 +13,16 @@
   "keywords": [
     "eduspace",
     "cloud-computing",
+    "twelve-factor-app",
+    "saas",
     "telkom-university",
-    "kelompok-mio",
-    "express",
-    "in-memory"
+    "kelompok-mio"
   ],
   "author": "Kelompok Mio (IF-48-07)",
   "license": "MIT",
   "dependencies": {
     "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
     "express": "^4.21.2"
   }
 }
-

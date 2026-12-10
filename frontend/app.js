@@ -8,8 +8,16 @@
  *    aplikasi otomatis beralih ke mode mandiri berbasis browser localStorage.
  */
 
-const API_BASE_URL = 'http://localhost:3000/api';
-const STORAGE_KEY = 'eduspace_kelompok_mio_data_v1';
+const APP_CONFIG = window.EDUSPACE_CONFIG || {
+  APP_ENV: 'development',
+  APP_NAME: 'EduSpace Cloud Room Reservation',
+  API_BASE_URL: 'http://localhost:3000/api',
+  API_TIMEOUT_MS: 2200,
+  STORAGE_KEY: 'eduspace_kelompok_mio_data_v1'
+};
+
+const API_BASE_URL = APP_CONFIG.API_BASE_URL;
+const STORAGE_KEY = APP_CONFIG.STORAGE_KEY;
 
 // Data seed awal (identik dengan backend/server.js)
 function getInitialSeedData() {
@@ -173,7 +181,7 @@ function showToast(message, type = 'info') {
 // HTTP FETCH WRAPPER DENGAN TIMEOUT & FALLBACK OTOMATIS
 // ============================================================================
 
-async function fetchApi(endpoint, options = {}, timeoutMs = 2200) {
+async function fetchApi(endpoint, options = {}, timeoutMs = APP_CONFIG.API_TIMEOUT_MS) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
@@ -207,19 +215,15 @@ function updateConnectionIndicator() {
 
   if (state.isBackendOnline) {
     badge.classList.remove('fallback');
-    text.textContent = 'Terhubung: Backend REST API (Port 3000)';
+    text.textContent = `Terhubung: Backend API [${APP_CONFIG.APP_ENV}]`;
   } else {
     badge.classList.add('fallback');
-    text.textContent = 'Mode Mandiri: LocalStorage Fallback';
+    text.textContent = `Mode Mandiri: LocalStorage [${APP_CONFIG.APP_ENV}]`;
   }
 }
 
 async function syncAllFromBackend(notifyOnResult = false) {
-  const isLocalHost =
-    window.location.hostname === 'localhost' ||
-    window.location.hostname === '127.0.0.1' ||
-    window.location.protocol === 'file:';
-  const probeTimeout = isLocalHost ? 2000 : 1200;
+  const probeTimeout = APP_CONFIG.API_TIMEOUT_MS;
 
   try {
     await fetchApi('/health', { method: 'GET' }, probeTimeout);

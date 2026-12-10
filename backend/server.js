@@ -1,12 +1,25 @@
 const express = require('express');
 const cors = require('cors');
+const config = require('./config');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
+const API_PREFIX = config.apiPrefix;
 
-// Middleware
-app.use(cors());
+// Middleware berbasis Environment Configuration (Twelve-Factor III: Config)
+app.use(
+  cors({
+    origin: config.corsOrigin === '*' ? '*' : config.corsOrigin.split(',').map((o) => o.trim())
+  })
+);
 app.use(express.json());
+
+// Twelve-Factor XI: Logs as event streams (stdout)
+if (config.enableRequestLog) {
+  app.use((req, res, next) => {
+    console.log(`[${new Date().toISOString()}] [${config.env}] ${req.method} ${req.originalUrl}`);
+    next();
+  });
+}
 
 // ============================================================================
 // IN-MEMORY DATA STORE (TANPA DATABASE EKSTERNAL)
@@ -37,7 +50,6 @@ const getInitialSeed = () => ({
 
 let db = getInitialSeed();
 
-// Helper generator ID berurutan dan unik
 function generateNextId(list, key, prefix, startNumber) {
   let maxNum = startNumber;
   list.forEach((item) => {
@@ -63,24 +75,25 @@ const VALID_ROOM_STATUSES = ['Available', 'Booked'];
 
 app.get('/', (req, res) => {
   res.json({
-    service: 'EduSpace Cloud REST API',
-    course: 'CAK3EAB3 Komputasi Awan dan Terdistribusi',
-    group: 'Kelompok Mio (Kelas IF-48-07)',
+    service: config.appName,
+    environment: config.env,
+    course: config.courseInfo,
     lecturer: 'ISB',
     storage: 'In-Memory JSON Store',
     endpoints: {
-      health: '/api/health',
-      users: '/api/users',
-      rooms: '/api/rooms',
-      bookings: '/api/bookings',
-      reset: '/api/reset'
+      health: `${API_PREFIX}/health`,
+      users: `${API_PREFIX}/users`,
+      rooms: `${API_PREFIX}/rooms`,
+      bookings: `${API_PREFIX}/bookings`,
+      reset: `${API_PREFIX}/reset`
     }
   });
 });
 
-app.get('/api/health', (req, res) => {
+app.get(`${API_PREFIX}/health`, (req, res) => {
   res.json({
     status: 'ok',
+    environment: config.env,
     mode: 'backend-in-memory',
     timestamp: new Date().toISOString(),
     counts: {
@@ -91,8 +104,7 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Reset data kembali ke seed awal
-app.post('/api/reset', (req, res) => {
+app.post(`${API_PREFIX}/reset`, (req, res) => {
   db = getInitialSeed();
   res.json({
     message: 'Data in-memory berhasil direset ke data seed awal.',
@@ -101,14 +113,14 @@ app.post('/api/reset', (req, res) => {
 });
 
 // ============================================================================
-// 1. USERS CRUD ENDPOINTS (/api/users)
+// 1. USERS CRUD ENDPOINTS
 // ============================================================================
 
-app.get('/api/users', (req, res) => {
+app.get(`${API_PREFIX}/users`, (req, res) => {
   res.json(db.users);
 });
 
-app.get('/api/users/:id', (req, res) => {
+app.get(`${API_PREFIX}/users/:id`, (req, res) => {
   const user = db.users.find((u) => u.user_id === req.params.id);
   if (!user) {
     return res.status(404).json({ error: 'User tidak ditemukan.' });
@@ -116,7 +128,7 @@ app.get('/api/users/:id', (req, res) => {
   res.json(user);
 });
 
-app.post('/api/users', (req, res) => {
+app.post(`${API_PREFIX}/users`, (req, res) => {
   const { user_id, name, role } = req.body;
 
   if (!name || !String(name).trim()) {
@@ -126,9 +138,10 @@ app.post('/api/users', (req, res) => {
     return res.status(400).json({ error: 'Role harus salah satu dari: Mahasiswa, Dosen, atau Admin.' });
   }
 
-  const finalId = user_id && String(user_id).trim()
-    ? String(user_id).trim()
-    : generateNextId(db.users, 'user_id', 'USR', 1);
+  const finalId =
+    user_id && String(user_id).trim()
+      ? String(user_id).trim()
+      : generateNextId(db.users, 'user_id', 'USR', 1);
 
   if (db.users.some((u) => u.user_id === finalId)) {
     return res.status(409).json({ error: `User dengan ID ${finalId} sudah terdaftar.` });
@@ -144,7 +157,7 @@ app.post('/api/users', (req, res) => {
   res.status(201).json(newUser);
 });
 
-app.put('/api/users/:id', (req, res) => {
+app.put(`${API_PREFIX}/users/:id`, (req, res) => {
   const { id } = req.params;
   const { name, role } = req.body;
 
@@ -169,7 +182,7 @@ app.put('/api/users/:id', (req, res) => {
   res.json(db.users[index]);
 });
 
-app.delete('/api/users/:id', (req, res) => {
+app.delete(`${API_PREFIX}/users/:id`, (req, res) => {
   const { id } = req.params;
   const index = db.users.findIndex((u) => u.user_id === id);
 
@@ -177,7 +190,6 @@ app.delete('/api/users/:id', (req, res) => {
     return res.status(404).json({ error: 'User tidak ditemukan.' });
   }
 
-  // Batalkan booking aktif milik user ini dan kembalikan status ruangan ke Available
   const userBookings = db.bookings.filter((b) => b.user_id === id);
   userBookings.forEach((booking) => {
     const room = db.rooms.find((r) => r.room_id === booking.room_id);
@@ -196,10 +208,10 @@ app.delete('/api/users/:id', (req, res) => {
 });
 
 // ============================================================================
-// 2. ROOMS CRUD ENDPOINTS (/api/rooms)
+// 2. ROOMS CRUD ENDPOINTS
 // ============================================================================
 
-app.get('/api/rooms', (req, res) => {
+app.get(`${API_PREFIX}/rooms`, (req, res) => {
   const { search, status } = req.query;
   let result = [...db.rooms];
 
@@ -219,7 +231,7 @@ app.get('/api/rooms', (req, res) => {
   res.json(result);
 });
 
-app.get('/api/rooms/:id', (req, res) => {
+app.get(`${API_PREFIX}/rooms/:id`, (req, res) => {
   const room = db.rooms.find((r) => r.room_id === req.params.id);
   if (!room) {
     return res.status(404).json({ error: 'Ruangan tidak ditemukan.' });
@@ -227,7 +239,7 @@ app.get('/api/rooms/:id', (req, res) => {
   res.json(room);
 });
 
-app.post('/api/rooms', (req, res) => {
+app.post(`${API_PREFIX}/rooms`, (req, res) => {
   const { room_id, room_name, capacity, status } = req.body;
 
   if (!room_name || !String(room_name).trim()) {
@@ -240,9 +252,10 @@ app.post('/api/rooms', (req, res) => {
   }
 
   const finalStatus = status && VALID_ROOM_STATUSES.includes(status) ? status : 'Available';
-  const finalId = room_id && String(room_id).trim()
-    ? String(room_id).trim()
-    : generateNextId(db.rooms, 'room_id', 'RM', 101);
+  const finalId =
+    room_id && String(room_id).trim()
+      ? String(room_id).trim()
+      : generateNextId(db.rooms, 'room_id', 'RM', 101);
 
   if (db.rooms.some((r) => r.room_id === finalId)) {
     return res.status(409).json({ error: `Ruangan dengan ID ${finalId} sudah ada.` });
@@ -259,7 +272,7 @@ app.post('/api/rooms', (req, res) => {
   res.status(201).json(newRoom);
 });
 
-app.put('/api/rooms/:id', (req, res) => {
+app.put(`${API_PREFIX}/rooms/:id`, (req, res) => {
   const { id } = req.params;
   const { room_name, capacity, status } = req.body;
 
@@ -277,11 +290,9 @@ app.put('/api/rooms/:id', (req, res) => {
     return res.status(400).json({ error: 'Kapasitas ruangan harus berupa angka bulat minimal 1.' });
   }
 
-  const finalStatus = status && VALID_ROOM_STATUSES.includes(status)
-    ? status
-    : db.rooms[index].status;
+  const finalStatus =
+    status && VALID_ROOM_STATUSES.includes(status) ? status : db.rooms[index].status;
 
-  // Jika ruangan diubah manual menjadi Available, hapus booking aktif pada ruangan tersebut agar sinkron
   if (db.rooms[index].status === 'Booked' && finalStatus === 'Available') {
     db.bookings = db.bookings.filter((b) => b.room_id !== id);
   }
@@ -296,7 +307,7 @@ app.put('/api/rooms/:id', (req, res) => {
   res.json(db.rooms[index]);
 });
 
-app.delete('/api/rooms/:id', (req, res) => {
+app.delete(`${API_PREFIX}/rooms/:id`, (req, res) => {
   const { id } = req.params;
   const index = db.rooms.findIndex((r) => r.room_id === id);
 
@@ -304,7 +315,6 @@ app.delete('/api/rooms/:id', (req, res) => {
     return res.status(404).json({ error: 'Ruangan tidak ditemukan.' });
   }
 
-  // Bersihkan booking yang terkait dengan ruangan ini
   const removedBookingsCount = db.bookings.filter((b) => b.room_id === id).length;
   db.bookings = db.bookings.filter((b) => b.room_id !== id);
 
@@ -317,14 +327,14 @@ app.delete('/api/rooms/:id', (req, res) => {
 });
 
 // ============================================================================
-// 3. BOOKINGS CRUD ENDPOINTS (/api/bookings)
+// 3. BOOKINGS CRUD ENDPOINTS
 // ============================================================================
 
-app.get('/api/bookings', (req, res) => {
+app.get(`${API_PREFIX}/bookings`, (req, res) => {
   res.json(db.bookings);
 });
 
-app.post('/api/bookings', (req, res) => {
+app.post(`${API_PREFIX}/bookings`, (req, res) => {
   const { booking_id, user_id, room_id, date } = req.body;
 
   if (!user_id || !room_id || !date) {
@@ -345,9 +355,10 @@ app.post('/api/bookings', (req, res) => {
     return res.status(400).json({ error: `Ruangan "${room.room_name}" sedang berstatus Booked.` });
   }
 
-  const finalId = booking_id && String(booking_id).trim()
-    ? String(booking_id).trim()
-    : generateNextId(db.bookings, 'booking_id', 'BKG', 201);
+  const finalId =
+    booking_id && String(booking_id).trim()
+      ? String(booking_id).trim()
+      : generateNextId(db.bookings, 'booking_id', 'BKG', 201);
 
   const newBooking = {
     booking_id: finalId,
@@ -356,14 +367,13 @@ app.post('/api/bookings', (req, res) => {
     date: String(date).trim()
   };
 
-  // Otomatis ubah status ruangan menjadi Booked
   room.status = 'Booked';
   db.bookings.push(newBooking);
 
   res.status(201).json(newBooking);
 });
 
-app.delete('/api/bookings/:id', (req, res) => {
+app.delete(`${API_PREFIX}/bookings/:id`, (req, res) => {
   const { id } = req.params;
   const index = db.bookings.findIndex((b) => b.booking_id === id);
 
@@ -372,8 +382,6 @@ app.delete('/api/bookings/:id', (req, res) => {
   }
 
   const cancelledBooking = db.bookings.splice(index, 1)[0];
-
-  // Kembalikan status ruangan menjadi Available
   const room = db.rooms.find((r) => r.room_id === cancelledBooking.room_id);
   if (room) {
     room.status = 'Available';
@@ -385,12 +393,11 @@ app.delete('/api/bookings/:id', (req, res) => {
   });
 });
 
-// Start Server
-app.listen(PORT, () => {
+// Start Server berdasarkan Environment Configuration
+app.listen(config.port, () => {
   console.log(`============================================================`);
-  console.log(`EduSpace Cloud REST API (Kelompok Mio - IF-48-07)`);
-  console.log(`Server berjalan di http://localhost:${PORT}`);
-  console.log(`Mode Penyimpanan: In-Memory Array/JSON (Tanpa Database)`);
+  console.log(`${config.appName} [${config.env.toUpperCase()}]`);
+  console.log(`Server berjalan di http://localhost:${config.port}${API_PREFIX}`);
+  console.log(`Mode Penyimpanan: In-Memory Array/JSON (Twelve-Factor Config)`);
   console.log(`============================================================`);
 });
-
